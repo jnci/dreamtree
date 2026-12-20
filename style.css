@@ -2646,3 +2646,13 @@ body:has(#mainApp:not(.hidden)) #bgmControl { display: none; }
 .door-go-btn:active { transform: translateY(2px); background: rgba(30, 36, 86, .9); }
 .door-go-btn.hidden { display: none; }
 @keyframes doorGoIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* 선생님 말씀 전체화면도 일반 화면처럼 밝은 카드 + 앱 배경색 */
+.word-stage.word-full { background: radial-gradient(900px 520px at 50% 8%, rgba(255, 238, 200, .55) 0%, transparent 62%), linear-gradient(180deg, #3d4fc4 0%, #6a68d6 45%, #b891d8 78%, #f2c3cf 100%); }
+.word-stage.word-full .word-card { background: linear-gradient(160deg, #fffefb, #fbf8f2); border-color: #ece6da; box-shadow: 0 10px 40px rgba(60, 40, 120, .25); }
+.word-stage.word-full .word-vn { color: #b07a12; }
+.word-stage.word-full .word-tx { color: var(--brown, #3b2a10); }
+.word-stage.word-full .word-done { color: #9a6a10; }
+.word-stage.word-full .word-bar { background: rgba(255, 255, 255, .5); }
+.word-stage.word-full .word-cnt, .word-stage.word-full .word-empty { color: #fff; }
+.word-stage.word-full .wbtn.ghost { color: var(--brown, #8a5a12); background: #fffaf0; }

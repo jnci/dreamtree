@@ -1,7 +1,7 @@
-import './js/three.js?v=251'; // window.THREE 를 먼저 준비
+import './js/three.js?v=252'; // window.THREE 를 먼저 준비
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneRig } from 'three/addons/utils/SkeletonUtils.js';
-import { buildIsland, ISLAND_OX } from './js/island.js?v=251';
+import { buildIsland, ISLAND_OX } from './js/island.js?v=252';
 import {
   doc,
   collection,
@@ -47,7 +47,7 @@ import {
   studentsColRef,
   toEmail,
   toEmailV
-} from './js/firebase.js?v=251';
+} from './js/firebase.js?v=252';
 import {
   AVATAR_SLOTS,
   BASE_OWNED_IDS,
@@ -63,14 +63,14 @@ import {
   getLocalClearedAt,
   itemFitsGender,
   setLocalClearedAt
-} from './js/data.js?v=251';
+} from './js/data.js?v=252';
 import {
   getLoggedInStudent,
   getOnlineStudents,
   isStudentOnline,
   saveRoomConfig,
   state
-} from './js/state.js?v=251';
+} from './js/state.js?v=252';
 import {
   EMOTE_ICONS,
   GM_FLOAT_Y,
@@ -97,17 +97,17 @@ import {
   tickWingVfx,
   titleIdsOf,
   titlePeriodKey
-} from './js/avatar3d.js?v=251';
-import { renderWord, renderWordViewer } from './js/word.js?v=251';
+} from './js/avatar3d.js?v=252';
+import { renderWord, renderWordViewer } from './js/word.js?v=252';
 import {
   patchStudentTransform,
   saveStudentDoc,
   setStudentPresence,
   startPresenceHeartbeat,
   stopPresenceHeartbeat
-} from './js/students.js?v=251';
-import { paintBirthdayDday } from './js/extras.js?v=251';
-import './js/extras.js?v=251';
+} from './js/students.js?v=252';
+import { paintBirthdayDday } from './js/extras.js?v=252';
+import './js/extras.js?v=252';
 
 document.addEventListener('DOMContentLoaded', () => {
   const loginScreen = document.getElementById('loginScreen');
@@ -359,7 +359,7 @@ document.addEventListener('DOMContentLoaded', () => {
           if (!def) return;
           const im = document.createElement('img');
           im.className = 'chat-title-badge';
-          im.src = `./chat-title-${tid}.webp?v=251`;
+          im.src = `./chat-title-${tid}.webp?v=252`;
           im.alt = def.ko; im.title = def.ko; im.draggable = false;
           badges.appendChild(im);
         });
@@ -721,7 +721,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const nameMedalCache = {};
   function getNameMedal(tid, onLoad) {
     let im = nameMedalCache[tid];
-    if (!im) { im = new Image(); im.src = `./chat-title-${tid}.webp?v=251`; nameMedalCache[tid] = im; }
+    if (!im) { im = new Image(); im.src = `./chat-title-${tid}.webp?v=252`; nameMedalCache[tid] = im; }
     if (!im.complete) im.addEventListener('load', onLoad, { once: true });
     return im;
   }
@@ -1492,7 +1492,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   ['male', 'female'].forEach(async (name) => {
     try {
-      const gltf = await new GLTFLoader().loadAsync(`./${name}.glb?v=251`);
+      const gltf = await new GLTFLoader().loadAsync(`./${name}.glb?v=252`);
       bodyModels[name] = gltf;
       console.log(`${name} 3D 모델 로드 완료`);
       room3D.studentEntries?.forEach((entry) => { entry.signature = ''; });
@@ -1510,7 +1510,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function ensureGmModel(gk = 'gm') {
     if (bodyModels[gk] || gmLoading[gk]) return;
     gmLoading[gk] = true;
-    new GLTFLoader().loadAsync(`${GM_MODEL_FILES[gk] || GM_MODEL_FILES.gm}?v=251`).then((g) => {
+    new GLTFLoader().loadAsync(`${GM_MODEL_FILES[gk] || GM_MODEL_FILES.gm}?v=252`).then((g) => {
       bodyModels[gk] = g;
       room3D.studentEntries?.forEach((entry) => { entry.signature = ''; });
       if (state.currentSession) refreshActiveView();
@@ -1682,7 +1682,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function ensureSkinModel(id) {
     if (bodyModels[id] || skinLoading[id] || !SKIN_MODELS[id]) return;
     skinLoading[id] = true;
-    new GLTFLoader().loadAsync(`./${SKIN_MODELS[id].file}?v=251`).then((g) => {
+    new GLTFLoader().loadAsync(`./${SKIN_MODELS[id].file}?v=252`).then((g) => {
       bodyModels[id] = g;
       room3D.studentEntries?.forEach((entry) => { entry.signature = ''; });
       if (state.currentSession) refreshActiveView();
@@ -3051,7 +3051,11 @@ document.addEventListener('DOMContentLoaded', () => {
         let goalX = 0; let goalZ = 5.5; let goalY = 1; let follow = false;
         const me = getLoggedInStudent();
         const myEntry = me ? room3D.studentEntries.get(me.id) : null;
-        if (myEntry && myEntry.group) {
+        let camDist = null; let camPitch = null;
+        if (island3D.teacherView && !myEntry) {
+          // 선생님 '하늘 섬 보기': 섬 전체가 보이도록 멀리서 내려다본다
+          goalX = ISLAND_OX; goalZ = 14; goalY = 0; camDist = 98; camPitch = 0.62;
+        } else if (myEntry && myEntry.group) {
           follow = true;
           if (isOutsideX(myEntry.group.position.x)) {
             goalX = myEntry.group.position.x; goalZ = myEntry.group.position.z;
@@ -3069,11 +3073,13 @@ document.addEventListener('DOMContentLoaded', () => {
         HOME_TARGET.x += (goalX - HOME_TARGET.x) * ck;
         HOME_TARGET.z += (goalZ - HOME_TARGET.z) * ck;
         HOME_TARGET.y += (goalY - HOME_TARGET.y) * ck;
-        const dist = cam.dist * (follow ? (camera.aspect < 1.25 ? 0.7 : 0.85) : 1);
+        const dist = camDist ?? cam.dist * (follow ? (camera.aspect < 1.25 ? 0.7 : 0.85) : 1);
+        const pitch = camPitch ?? cam.pitch;
+        const cpp = Math.cos(pitch);
         camera.position.set(
-          HOME_TARGET.x + Math.sin(cam.yaw) * cp * dist,
-          HOME_TARGET.y + Math.sin(cam.pitch) * dist,
-          HOME_TARGET.z + Math.cos(cam.yaw) * cp * dist
+          HOME_TARGET.x + Math.sin(cam.yaw) * cpp * dist,
+          HOME_TARGET.y + Math.sin(pitch) * dist,
+          HOME_TARGET.z + Math.cos(cam.yaw) * cpp * dist
         );
         camera.lookAt(HOME_TARGET);
         // 강단 쪽에서 볼 때는 앞벽 장식을 숨겨 시야를 가리지 않게 함
@@ -3271,7 +3277,7 @@ document.addEventListener('DOMContentLoaded', () => {
       };
       const loadProp = async (name, build, fallback) => {
         try {
-          const { scene: model } = await new GLTFLoader().loadAsync(`./${name}.glb?v=251`);
+          const { scene: model } = await new GLTFLoader().loadAsync(`./${name}.glb?v=252`);
           if (['door', 'pillar', 'cross', 'vase', 'banner', 'pony', 'wall', 'win2', 'lamp', 'table', 'bible', 'door2'].includes(name)) {
             model.traverse((o) => { if (o.isMesh && o.material) { o.material.metalness = 0.04; o.material.metalnessMap = null; o.material.roughness = 0.85; o.material.roughnessMap = null; o.material.needsUpdate = true; } });
           }
@@ -3513,7 +3519,8 @@ document.addEventListener('DOMContentLoaded', () => {
           // 섬에 있으면 섬 장면을 그린다. 다른 친구도 섬/예배당 중 있는 곳의 장면으로 옮긴다
           const meNow = getLoggedInStudent();
           updateDoorBtn();
-          const meOut = !!meNow && isOutsideX(meNow.x);
+          const meOut = meNow ? isOutsideX(meNow.x) : !!island3D.teacherView;
+          checkIslandTheme();
           if (meOut && !island3D.data && !island3D.loading) {
             islandOverlay(true, '하늘 섬으로 가는 중…');
             ensureIsland().then(() => islandOverlay(false)).catch(() => islandOverlay(true, '섬을 불러오지 못했어요. 새로고침 해 주세요'));
@@ -3732,14 +3739,26 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ── 예배당 밖 하늘 섬: 예배당 입구 문 ↔ 섬 교회 문 ──
-  const island3D = { data: null, loading: null, fading: false, overlay: null };
+  const island3D = { data: null, loading: null, fading: false, overlay: null, teacherView: false };
   const isOutsideX = (x) => (x ?? 0) > ISLAND_OX / 2;
   function isWinterNow() {
     const p = new URLSearchParams(location.search).get('winter');
     if (p === '1') return true;
     if (p === '0') return false;
-    const m = new Date().getMonth();
-    return m === 11 || m <= 1; // 12월~2월은 겨울 섬
+    return currentTheme === 'winter'; // 설정 메뉴의 '겨울 에디션 / 기본' 을 따른다
+  }
+  // 테마를 바꾸면 이미 불러온 섬을 버리고 새 테마로 다시 불러온다
+  function checkIslandTheme() {
+    const I = island3D.data;
+    if (!I || I.winter === isWinterNow()) return;
+    island3D.data = null;
+    island3D.loading = null;
+    room3D.studentEntries.forEach((entry) => { if (entry.group.parent === I.scene) room3D.scene.add(entry.group); });
+    I.scene.traverse((o) => {
+      if (o.geometry) o.geometry.dispose();
+      const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+      ms.forEach((m) => { Object.values(m).forEach((v) => { if (v && v.isTexture) v.dispose(); }); m.dispose(); });
+    });
   }
   function ensureIsland() {
     if (island3D.data) return Promise.resolve(island3D.data);
@@ -3807,15 +3826,40 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     return student.z >= 20.3 && Math.abs(student.x) < 3.2 ? 'out' : '';
   }
+  const isTeacherNow = () => state.currentSession?.role === 'teacher';
   function updateDoorBtn() {
     if (!doorGoBtn) return;
-    const dir = island3D.fading ? '' : doorDirFor(getLoggedInStudent());
+    let dir = '';
+    if (!island3D.fading) {
+      // 선생님은 캐릭터가 없으니 언제든 '하늘 섬 보기 / 예배당 보기' 로 바꿔 볼 수 있다
+      if (isTeacherNow()) dir = island3D.teacherView ? 'tin' : 'tout';
+      else dir = doorDirFor(getLoggedInStudent());
+    }
     if (dir === doorGoDir) return;
     doorGoDir = dir;
     doorGoBtn.classList.toggle('hidden', !dir);
-    if (dir) doorGoText.textContent = dir === 'out' ? '하늘 섬으로 나가기' : '예배당으로 들어가기';
+    const icon = doorGoBtn.querySelector('span');
+    if (icon) icon.textContent = dir === 'tout' ? '☁️' : dir === 'tin' ? '⛪' : '🚪';
+    if (dir) doorGoText.textContent = { out: '하늘 섬으로 나가기', in: '예배당으로 들어가기', tout: '하늘 섬 보기', tin: '예배당 보기' }[dir];
+  }
+  async function teacherIslandView(on) {
+    if (island3D.fading) return;
+    island3D.fading = true;
+    islandOverlay(true, on && !island3D.data ? '하늘 섬으로 가는 중…' : '');
+    await wait(350);
+    try {
+      if (on) await ensureIsland();
+      island3D.teacherView = on;
+      room3D.snapCamera = true;
+      await wait(120);
+    } catch (err) {
+      console.warn('하늘 섬을 불러오지 못함:', err);
+    }
+    islandOverlay(false);
+    island3D.fading = false;
   }
   doorGoBtn?.addEventListener('click', () => {
+    if (isTeacherNow()) { teacherIslandView(!island3D.teacherView); return; }
     const student = getLoggedInStudent();
     const dir = doorDirFor(student);
     if (dir) goThroughDoor(student, dir);
@@ -3840,7 +3884,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let moveSaveTimer = null;
 
   const heldDirs = new Set();
-  const MOVE_SPEED = 4.9; // 초당 이동 거리 (이전의 1.5배)
+  const MOVE_SPEED = 7.35; // 초당 이동 거리 (느리다는 의견으로 1.5배 더 빠르게)
   function tickHeldMove(dt) {
     if (!heldDirs.size || !classroomView || classroomView.classList.contains('hidden')) return;
     const student = getLoggedInStudent();
@@ -3875,7 +3919,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const student = getLoggedInStudent();
     if (!student) return;
 
-    const step = stepOverride || 0.54; // 이동속도 1.5배 (0.36 → 0.54)
+    const step = stepOverride || 0.81; // 이동속도 1.5배 더 (0.54 → 0.81)
     const q = (((room3D.cam?.turns ?? 0) % 4) + 4) % 4;
     const sn = [0, 1, 0, -1][q];
     const cs = [1, 0, -1, 0][q];
@@ -4325,7 +4369,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const sk = SKIN_MODELS[item.id] || {};
             const card = document.createElement('div');
             card.className = `my-skin-card${on ? ' on' : ''}`;
-            card.innerHTML = `<div class="ms-art"><img src="./thumbs/${item.id}.jpg?v=251" alt="${item.name}" loading="lazy" /></div>
+            card.innerHTML = `<div class="ms-art"><img src="./thumbs/${item.id}.jpg?v=252" alt="${item.name}" loading="lazy" /></div>
               <div class="ms-season">${item.season ? `${item.season} 한정판` : '시즌 한정'}</div>
               <div class="ms-name">${item.name}</div>
               <div class="ms-acts"><span>${sk.danceLabel || ''}</span><span>${sk.jumpLabel || ''}</span></div>`;
@@ -4420,7 +4464,7 @@ document.addEventListener('DOMContentLoaded', () => {
             card.className = `season-card ${isPreviewing ? 'previewing' : ''}`;
             card.innerHTML = `
               <div class="season-ribbon">${item.season ? `${item.season} 한정판` : '시즌 한정'}</div>
-              <div class="season-art"><img src="./thumbs/${item.id}.jpg?v=251" alt="${item.name}" loading="lazy" /></div>
+              <div class="season-art"><img src="./thumbs/${item.id}.jpg?v=252" alt="${item.name}" loading="lazy" /></div>
               <div class="season-name">${item.name}</div>
               <div class="season-acts"><span>${sk.danceLabel || ''}</span><span>${sk.jumpLabel || ''}</span></div>
               ${item.set ? `<div class="season-set">${item.set}: 셋이 모이면 파티!</div>` : ''}
@@ -4821,7 +4865,7 @@ document.addEventListener('DOMContentLoaded', () => {
     .map((st) => ({ id: st.id, name: st.name, score: Number(st.quizScores?.[key] || 0) }))
     .filter((r) => r.score > 0)
     .sort((a, b) => b.score - a.score || String(a.name).localeCompare(String(b.name), 'ko'));
-  const MEDALS = [1, 2, 3].map((n) => `<img class="medal" src="./medal-${n}.webp?v=251" alt="${n}등" draggable="false" />`);
+  const MEDALS = [1, 2, 3].map((n) => `<img class="medal" src="./medal-${n}.webp?v=252" alt="${n}등" draggable="false" />`);
 
   function renderQuizBoard() {
     const box = document.getElementById('quizBoard');
@@ -5283,7 +5327,7 @@ document.addEventListener('DOMContentLoaded', () => {
           .sort((a, b) => b.v - a.v || String(a.name).localeCompare(String(b.name), 'ko'));
         const top = rows[0];
         const tied = top ? rows.filter((r) => r.v === top.v).map((r) => escHtml(r.name)).join(', ') : '';
-        return `<div class="hall-cell"><span class="hall-icon"><img src="./${ct.icon}.webp?v=251" alt="" draggable="false" /></span><span class="hall-title">${ct.title}</span>${top ? `<strong class="hall-name">${tied}</strong><span class="hall-score">${top.v}${ct.unit}</span>` : '<span class="hall-empty">아직 없어요</span>'}</div>`;
+        return `<div class="hall-cell"><span class="hall-icon"><img src="./${ct.icon}.webp?v=252" alt="" draggable="false" /></span><span class="hall-title">${ct.title}</span>${top ? `<strong class="hall-name">${tied}</strong><span class="hall-score">${top.v}${ct.unit}</span>` : '<span class="hall-empty">아직 없어요</span>'}</div>`;
       }).join('');
       sec.innerHTML = `<h3>${monthLabel(mk)}${mk === now ? ' <em>진행 중</em>' : ''}</h3><div class="hall-row">${cols}</div>`;
       body.appendChild(sec);
@@ -5511,6 +5555,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   logoutBtn?.addEventListener('click', async () => {
     if (document.body.classList.contains('fs-room')) exitFsRoom();
+    island3D.teacherView = false;
     const leavingRole = state.currentSession?.role || null;
     const leavingStudentId = leavingRole === 'student' ? state.currentSession.studentId : null;
     const clearedTime = Date.now();

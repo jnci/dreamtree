@@ -180,6 +180,27 @@ async function main() {
   await visible('#mainApp');
   await page.waitForTimeout(4000);
   await shot('02-teacher-classroom');
+  // 선생님 '하늘 섬 보기' → 기본 테마로 바꾸면 섬도 바뀌는지 → 예배당 보기
+  await page.waitForSelector('#doorGoBtn:not(.hidden)', { timeout: 20000 });
+  await page.click('#doorGoBtn');
+  await page.waitForSelector('.island-fade.show', { timeout: 5000 }).catch(() => {});
+  await page.waitForFunction(() => !document.querySelector('.island-fade.show'), null, { timeout: 60000 });
+  await page.waitForTimeout(2500);
+  await shot('02b-teacher-island');
+  if (!(await page.textContent('#doorGoText')).includes('예배당')) throw new Error('선생님 섬 보기 버튼 글자 이상');
+  await page.evaluate(() => document.getElementById('themeSpringBtn').click());
+  await page.waitForTimeout(1500);
+  await page.waitForFunction(() => !document.querySelector('.island-fade.show'), null, { timeout: 60000 });
+  await page.waitForTimeout(2500);
+  await shot('02c-teacher-island-spring');
+  await page.evaluate(() => document.getElementById('themeWinterBtn').click());
+  await page.waitForTimeout(1500);
+  await page.waitForFunction(() => !document.querySelector('.island-fade.show'), null, { timeout: 60000 });
+  await page.click('#doorGoBtn');
+  await page.waitForSelector('.island-fade.show', { timeout: 5000 }).catch(() => {});
+  await page.waitForFunction(() => !document.querySelector('.island-fade.show'), null, { timeout: 20000 });
+  await page.waitForTimeout(1000);
+  if (!(await page.textContent('#doorGoText')).includes('하늘 섬')) throw new Error('선생님 예배당 보기로 돌아오지 못함');
   // 선생님 전체화면 모드에서 3D 화면이 화면 전체를 채우는지
   const fs = await page.evaluate(async () => {
     document.body.classList.add('fs-room'); window.dispatchEvent(new Event('resize'));
@@ -244,10 +265,11 @@ async function main() {
   await page.keyboard.down('ArrowDown');
   await page.waitForSelector('#doorGoBtn:not(.hidden)', { timeout: 30000 }).catch(() => {});
   await page.keyboard.up('ArrowDown');
-  if (await page.$('.island-fade')) throw new Error('버튼을 누르기 전에 이동함');
+  if ((await page.evaluate(() => window.__e2eState.getLoggedInStudent()?.x ?? 0)) > 150) throw new Error('버튼을 누르기 전에 이동함');
   if (!(await page.$('#doorGoBtn:not(.hidden)'))) throw new Error('예배당 문 앞에서 이동 버튼이 안 나옴');
   await shot('04a-door-button');
   await page.click('#doorGoBtn');
+  await page.waitForSelector('.island-fade.show', { timeout: 5000 }).catch(() => {});
   await page.waitForFunction(() => !document.querySelector('.island-fade.show'), null, { timeout: 60000 });
   await page.waitForTimeout(2500);
   await shot('04b-island');
