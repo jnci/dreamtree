@@ -1,7 +1,7 @@
 // 3D 아바타, 착용 파츠, 날개·GM·칭호 이펙트, 계절 테마
 import * as THREE_LIB from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { normName } from './firebase.js?v=252';
+import { normName } from './firebase.js?v=253';
 import {
   BASE_OWNED_IDS,
   CATEGORY_SLOT,
@@ -9,21 +9,21 @@ import {
   VALID_HAIR_IDS,
   getLocalClearedAt,
   itemFitsGender
-} from './data.js?v=252';
-import { state } from './state.js?v=252';
+} from './data.js?v=253';
+import { state } from './state.js?v=253';
 
 // ---------- 3D 아바타: 기본 몸 + 착용 파츠 (뼈를 공유하는 SkinnedMesh) ----------
 const itemGltfCache = {};
 const itemGltfLoader = new GLTFLoader();
 function loadItemGltf(id) {
   if (!itemGltfCache[id]) {
-    itemGltfCache[id] = itemGltfLoader.loadAsync(`./items/${id}.glb?v=252`)
+    itemGltfCache[id] = itemGltfLoader.loadAsync(`./items/${id}.glb?v=253`)
       .catch((err) => { console.warn('아이템 로드 실패:', id, err); return null; });
   }
   return itemGltfCache[id];
 }
 let avatarMask = null;
-const avatarMaskReady = fetch('./avatar_mask.json?v=252').then((r) => r.json()).then((j) => { avatarMask = j; })
+const avatarMaskReady = fetch('./avatar_mask.json?v=253').then((r) => r.json()).then((j) => { avatarMask = j; })
   .catch((err) => console.warn('속옷 마스크 로드 실패:', err));
 ['male', 'female'].forEach((g) => loadItemGltf(`hair_default_${g}`));
 
@@ -496,7 +496,7 @@ export const SNOWFLAKE_SVG = '<svg class="snow-ico" viewBox="0 0 24 24" fill="no
 // ===== 계절 테마 (겨울 에디션 / 기본) =====
 export let currentTheme = 'winter';
 try { const t = localStorage.getItem('dtTheme'); if (t === 'spring' || t === 'winter') currentTheme = t; } catch (e) { /* ignore */ }
-export function themedImg(name) { return `./${currentTheme === 'winter' ? 'winter-' : ''}${name}.webp?v=252`; }
+export function themedImg(name) { return `./${currentTheme === 'winter' ? 'winter-' : ''}${name}.webp?v=253`; }
 export function applyTheme(t) {
   if (t !== 'winter' && t !== 'spring') return;
   currentTheme = t;
@@ -595,7 +595,7 @@ const titleImgTex = {};
 function titleImage(name) {
   if (titleImgTex[name]) return titleImgTex[name];
   const T = THREE_LIB;
-  const tx = new T.TextureLoader().load(`./${name}.webp?v=252`);
+  const tx = new T.TextureLoader().load(`./${name}.webp?v=253`);
   tx.colorSpace = T.SRGBColorSpace;
   tx.anisotropy = 8;
   titleImgTex[name] = tx;
@@ -785,7 +785,7 @@ export function createTitleJoinVfx(anchor, tier, hgt = 2.5, y0 = 0) {
   const X = titleFxTextures();
   const gold = tier === 'gold';
   if (!titleWingTex[tier]) {
-    const tx = new T.TextureLoader().load(`./title-wing-${gold ? 'gold' : 'blue'}.webp?v=252`);
+    const tx = new T.TextureLoader().load(`./title-wing-${gold ? 'gold' : 'blue'}.webp?v=253`);
     tx.colorSpace = T.SRGBColorSpace;
     titleWingTex[tier] = tx;
   }
@@ -869,13 +869,13 @@ function createGmVfx(bodyMesh) {
   const group = new T.Group();
   const disposables = [];
   if (!gmBandTex) {
-    gmBandTex = new T.TextureLoader().load('./title-band-gm.webp?v=252');
+    gmBandTex = new T.TextureLoader().load('./title-band-gm.webp?v=253');
     gmBandTex.colorSpace = T.SRGBColorSpace; gmBandTex.anisotropy = 8;
     gmBandTex.wrapS = T.RepeatWrapping; gmBandTex.repeat.x = 2;   // 한 줄에 글씨가 두 번
   }
   const bands = [[1.3, 0.7, -0.42, 0.15, -0.42], [1.2, 0.74, 0.4, -0.05, 0.55], [1.4, 0.62, 0.04, 0.3, -0.3]].map(([r, y, tz, tx, sp], i) => {
     const b = titleBand(T, group, disposables, gmBandTex, r, 2 * Math.PI * r / TITLE_BAND_ASPECT / 2, y, tz, tx, 6 + i * 2);
-    b.mats.forEach((m) => { m.opacity = m.userData.k; });
+    b.mats.forEach((m) => { m.opacity = m.userData.k * 0.4; }); // 캐릭터가 잘 보이도록 띠를 투명하게 (40%)
     return { b, sp, i };
   });
   const trail = titleBand(T, group, disposables, I.trail, 1.45, 0.04, 0.9, 0.1, 0, 12);
@@ -964,7 +964,7 @@ export function tickWingVfx() {
     shown += v.group.userData.lit || 0;
   }
   const tag = document.getElementById('buildTag');
-  if (tag) tag.textContent = `v252 fx:${wingVfxList.length} in:${attached} star:${shown}${wingVfxErr ? ' err' : ''}`;
+  if (tag) tag.textContent = `v253 fx:${wingVfxList.length} in:${attached} star:${shown}${wingVfxErr ? ' err' : ''}`;
 }
 
 // 몸(model)에 머리/옷/신발/날개를 입힌다. 파일을 받는 동안 몸이 먼저 보이고, 도착하면 입혀진다.
@@ -998,7 +998,7 @@ export async function attachAvatarParts(model, gender, avatar) {
 
 export function renderShopItemSVG(item) {
   if (item.category && CATEGORY_SLOT[item.category]) {
-    return `<img class="item-thumb" src="./thumbs/${item.id}.jpg?v=252" alt="${item.name}" loading="lazy" />`;
+    return `<img class="item-thumb" src="./thumbs/${item.id}.jpg?v=253" alt="${item.name}" loading="lazy" />`;
   }
   const c = item.color || '#60A5FA';
   const stroke = '#0F172A';
